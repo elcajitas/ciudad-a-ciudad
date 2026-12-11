@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ciudad a ciudad</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1f1ec">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f1f1ec;--card:#fff;--ink:#1a1a17;--mute:#6b6b63;--line:#e4e4dc;--gbg:#e6f8cf;--chip:#ecece6;--blue:#4a63f0;--green:#2f9a4a;--accent:#4a63f0;--nav:#fbfbf6;--wa:#1fa855}
+@media (prefers-color-scheme:dark){:root{--bg:#121210;--card:#1e1e1b;--ink:#f3f3ee;--mute:#a3a39a;--line:#33332e;--gbg:#2c3d17;--chip:#2c2c27;--nav:#1e1e1b;--accent:#8c9dff;--blue:#6a80ff;--green:#4fbf6b}}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 14px 110px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 0 6px}
+h1{margin:0;text-align:center;font-size:21px;font-weight:700}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--chip);padding:4px;border-radius:14px;margin:10px 0 8px}
+.seg button{border:0;background:transparent;color:var(--mute);font:inherit;font-weight:600;font-size:14px;padding:10px 6px;border-radius:11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.card{background:var(--card);border-radius:26px;padding:18px 18px 14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.price{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
+.tags{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tag{font-size:15px;padding:6px 13px;border-radius:12px;background:var(--chip)}.tag.g{background:var(--gbg)}
+.when{font-size:18px;font-weight:700;margin:0 0 12px}
+.stop{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;font-size:17px;line-height:1.3}
+.dot{flex:none;width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;font-size:15px;display:grid;place-items:center}
+.dot.a{background:var(--blue)}.dot.b{background:var(--green)}
+.stop .t{flex:1;padding-top:3px}.lb{display:block;color:var(--mute);font-size:13px;margin-bottom:1px}
+.ago{font-size:14px;color:var(--mute);margin:6px 0 10px}
+.who{display:flex;gap:12px;align-items:center;border-top:1px solid var(--line);padding-top:12px}
+.av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--chip);display:grid;place-items:center;color:var(--mute)}
+.who b{display:block;font-size:18px;font-weight:600}
+.actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;background:var(--accent);color:#fff;text-align:center;text-decoration:none;display:block}
+.btn:disabled{opacity:.6}.btn.wa{background:var(--wa)}.btn.sec{background:var(--chip);color:var(--ink)}.btn.danger{background:var(--chip);color:#d8392f}
+.status{border-radius:14px;padding:10px 14px;font-size:15px;margin-top:12px;background:var(--chip);line-height:1.4}.status.ok{background:var(--gbg)}
+.empty{text-align:center;color:var(--mute);padding:40px 20px;line-height:1.5}
+.form h2{margin:0 0 4px;font-size:24px}.form p.s{margin:0 0 6px;color:var(--mute)}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 5px}
+input,select,textarea{width:100%;resize:vertical;font:inherit;font-size:17px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.err{color:#d8392f;font-size:14px;min-height:20px;margin:8px 0 0}
+.big{display:block;background:var(--card);border-radius:26px;padding:24px 22px;margin-bottom:14px;color:var(--ink);text-decoration:none;font-size:23px;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.big small{display:block;font-weight:400;color:var(--mute);font-size:15px;margin-top:4px}
+.land h2{font-size:26px;margin:24px 0 4px}.land p{color:var(--mute);margin:0 0 20px}
+.nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(380px,calc(100% - 28px));background:var(--nav);border-radius:34px;padding:6px;display:grid;grid-template-columns:1fr 1fr;box-shadow:0 4px 22px rgba(0,0,0,.14);z-index:6}
+.nav button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:500;display:grid;justify-items:center;gap:3px;padding:10px 4px;border-radius:28px;cursor:pointer}
+.nav button[aria-current="page"]{background:var(--chip);color:var(--accent)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--card);width:min(480px,100%);border-radius:28px 28px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 4px;font-size:21px}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:20px;font-size:15px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>Ciudad a ciudad</h1>
+<div class="seg" id="routeSeg" role="group" aria-label="Ruta"><button id="r1" aria-pressed="true">Barranquilla a Baranoa</button><button id="r2" aria-pressed="false">Baranoa a Barranquilla</button></div></header>
+<main id="main"><p class="empty">Cargando…</p></main>
+</div>
+<nav class="nav" id="nav" aria-label="Secciones"><button id="n1" aria-current="page"></button><button id="n2"></button></nav>
+<div class="sheet-bg" id="mBg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mh"><h2 id="mh">Enviar mensaje por WhatsApp</h2><p id="mTo" style="margin:0;color:var(--mute)"></p><label for="mText">Mensaje (puedes editarlo)</label><textarea id="mText" rows="6"></textarea><div class="actions"><button class="btn sec" id="mClose">Cerrar</button><a class="btn wa" id="mGo" target="_blank" rel="noopener" href="#">Abrir WhatsApp</a></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+// ====== PEGA AQUÍ TUS DOS DATOS DE SUPABASE (Project Settings > API) ======
+var SUPABASE_URL="https://fruxtrvjbodqvzhcujsb.supabase.co";
+var SUPABASE_KEY="sb_publishable_9oWsJBcZgGgcnfacLb9Vaw_8HVAKv0v";
+// ==========================================================================
+(function(){
+var PRICES={1:23000,2:45000,3:68000,4:90000};
+var DW=["dom","lun","mar","mié","jue","vie","sáb"],MO=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),uid=null,driver=null,role=null,route="bq-ba",tab=1,editing=false,list=[],mPhone="",busy=false;
+function $(i){return document.getElementById(i)}
+function fmt(t){var d=new Date(t),p=function(n){return(n<10?"0":"")+n};return DW[d.getDay()]+", "+d.getDate()+" "+MO[d.getMonth()]+". "+p(d.getHours())+":"+p(d.getMinutes())}
+function ago(t){var h=Math.floor((Date.now()-new Date(t))/36e5);return h<1?"Publicado hace unos minutos":"Publicado hace "+h+(h===1?" hora":" horas")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return"$ "+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+function phone(s){var d=String(s).replace(/\D/g,"");if(d.length===12&&d.indexOf("57")===0)d=d.slice(2);return/^3\d{9}$/.test(d)?d:null}
+function plate(s){var p=String(s).toUpperCase().replace(/[^A-Z0-9]/g,"");return/^[A-Z]{3}\d{3}$/.test(p)?p:null}
+function wa(p,msg){return"https://wa.me/57"+p+"?text="+encodeURIComponent(msg)}
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2600)}
+function readRole(){var h=location.pathname.replace(/\//g,"").toLowerCase();return h==="pasajero"?"p":h==="conductor"?"d":null}
+function vehicle(d){return d.car+", color "+d.color+", placa "+d.plate}
+function trip(t){var s=t.seats;return"del "+fmt(t.when_at)+", de "+t.addr+" a "+t.dest+", "+s+(s>1?" cupos":" cupo")+" por "+money(t.price)}
+function one(x){return Array.isArray(x)?x[0]:x}
+var IU='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>';
+var IL='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>';
+var IC='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="13" height="14" rx="2"/><path d="M4 7v12a2 2 0 0 0 2 2h10M10.5 10l2.2 2.2 3.8-4"/></svg>';
+function base(t,extra,actions){var s=t.seats;
+ return '<article class="card"><p class="price">'+money(t.price)+' por '+s+(s>1?' asientos':' asiento')+'</p><div class="tags"><span class="tag g">Viaje compartido</span><span class="tag">Cash</span></div><p class="when">'+fmt(t.when_at)+'</p>'+
+ '<div class="stop"><span class="dot a">A</span><span class="t"><small class="lb">Recogida</small>'+esc(t.addr)+'</span></div><div class="stop"><span class="dot b">B</span><span class="t"><small class="lb">Llegada</small>'+esc(t.dest)+'</span></div>'+
+ '<p class="ago">'+ago(t.created_at)+'</p><div class="who"><span class="av">'+IU+'</span><div><b>'+esc(t.name)+'</b></div></div>'+extra+'<div class="actions">'+actions+'</div></article>'}
+function driverCard(t){var ex="",ac="";
+ if(t.status==="open")ac='<button class="btn" data-acc="'+t.id+'">Aceptar pasajero</button>';
+ else{var c=one(t.contacts);ex='<div class="status ok">Aceptaste a este pasajero. Contáctalo para coordinar la recogida.</div>';
+  if(c&&c.phone)ac='<button class="btn wa" data-mp="'+t.id+'">Enviar mensaje al pasajero</button><a class="btn sec" href="tel:+57'+esc(c.phone)+'">Llamar</a>'}
+ return base(t,ex,ac)}
+function passCard(t){var ex,ac='<button class="btn danger" data-del="'+t.id+'">Cancelar solicitud</button>';
+ if(t.status==="open")ex='<div class="status">Esperando que un conductor acepte tu solicitud.</div>';
+ else{var d=one(t.drivers)||{};ex='<div class="status ok">Aceptada por '+esc(d.name||"un conductor")+'.<br>Vehículo: '+esc(d.car)+', color '+esc(d.color)+', placa '+esc(d.plate)+'</div>';
+  if(d.phone)ac='<button class="btn wa" data-md="'+t.id+'">Enviar mensaje al conductor</button>'+ac}
+ return base(t,ex,ac)}
+function landing(){return '<section class="land"><h2>¿Cómo vas a usar la app?</h2><p>Viajes compartidos entre Barranquilla y Baranoa.</p><a class="big" href="/pasajero">Soy pasajero<small>Pide un viaje a Baranoa o a Barranquilla</small></a><a class="big" href="/conductor">Soy conductor<small>Regístrate y acepta pasajeros</small></a></section>'}
+function reg(){var d=driver||{};return '<section class="card form"><h2>'+(driver?"Tus datos de conductor":"Registro de conductor")+'</h2><p class="s">El pasajero verá estos datos cuando aceptes su solicitud.</p>'+
+ '<label for="gName">Tu nombre</label><input id="gName" autocomplete="name" value="'+esc(d.name)+'">'+
+ '<label for="gPhone">Tu WhatsApp (10 dígitos)</label><input id="gPhone" type="tel" inputmode="numeric" placeholder="3001234567" autocomplete="tel" value="'+esc(d.phone)+'">'+
+ '<label for="gCar">Carro (marca y modelo)</label><input id="gCar" placeholder="Ej. Chevrolet Spark 2018" value="'+esc(d.car)+'">'+
+ '<div class="row"><div><label for="gPlate">Placa</label><input id="gPlate" placeholder="ABC123" maxlength="7" autocapitalize="characters" value="'+esc(d.plate)+'"></div><div><label for="gColor">Color</label><input id="gColor" placeholder="Ej. Blanco" value="'+esc(d.color)+'"></div></div>'+
+ '<p class="err" id="gErr" role="alert"></p><div class="actions">'+(driver?'<button class="btn sec" id="gCancel">Cancelar</button>':'')+'<button class="btn" id="gSave">'+(driver?"Guardar datos":"Registrarme")+'</button></div></section>'}
+function form(){return '<section class="card form"><h2>¿Para dónde vas?</h2><p class="s">Un conductor verá tu solicitud y la aceptará.</p>'+
+ '<label for="fRoute">Ruta</label><select id="fRoute"><option value="bq-ba">Barranquilla a Baranoa</option><option value="ba-bq">Baranoa a Barranquilla</option></select>'+
+ '<label for="fAddr" id="fAddrL"></label><input id="fAddr" autocomplete="street-address"><label for="fDest" id="fDestL"></label><input id="fDest">'+
+ '<div class="row"><div><label for="fDate">Fecha</label><input id="fDate" type="date"></div><div><label for="fTime">Hora</label><input id="fTime" type="time"></div></div>'+
+ '<label for="fSeats">Cupos y precio</label><select id="fSeats"><option value="1">1 cupo: $ 23.000</option><option value="2">2 cupos: $ 45.000</option><option value="3">3 cupos: $ 68.000</option><option value="4">4 cupos: $ 90.000</option></select><label for="fName">Tu nombre</label><input id="fName" autocomplete="given-name">'+
+ '<label for="fPhone">Tu WhatsApp (10 dígitos)</label><input id="fPhone" type="tel" inputmode="numeric" placeholder="3001234567" autocomplete="tel">'+
+ '<p class="err" id="err" role="alert"></p><div class="actions"><button class="btn" id="send">Publicar solicitud</button></div></section>'}
+function addrLabel(){var o=$("fRoute").value==="bq-ba";$("fAddrL").textContent="Dirección de recogida en "+(o?"Barranquilla":"Baranoa");$("fDestL").textContent="Dirección de llegada en "+(o?"Baranoa":"Barranquilla");$("fAddr").placeholder=o?"Ej. Cl. 106 #49e-70, Riomar":"Ej. Parque principal, Baranoa";$("fDest").placeholder=o?"Ej. Cl. 15 #12-40, Baranoa":"Ej. Cra. 51b #80-20, Barranquilla"}
+function shell(){var p=role==="p";$("routeSeg").style.display=(!p&&tab===1)?"":"none";
+ $("r1").setAttribute("aria-pressed",route==="bq-ba");$("r2").setAttribute("aria-pressed",route==="ba-bq");
+ $("n1").innerHTML=(p?IC:IL)+(p?"Pedir viaje":"Solicitudes de viaje");$("n2").innerHTML=IC+(p?"Mis solicitudes":"Mis viajes");
+ $("n1").removeAttribute("aria-current");$("n2").removeAttribute("aria-current");$(tab===1?"n1":"n2").setAttribute("aria-current","page")}
+async function load(){
+ var q;
+ if(role==="p"){q=sb.from("requests").select("*, drivers(name,phone,car,plate,color)").eq("passenger_id",uid).order("created_at",{ascending:false})}
+ else if(tab===1){q=sb.from("requests").select("*").eq("status","open").eq("route",route).gte("when_at",new Date(Date.now()-36e5).toISOString()).order("when_at")}
+ else{q=sb.from("requests").select("*, contacts(phone)").eq("driver_id",uid).eq("status","accepted").order("when_at")}
+ var r=await q;if(r.error){toast("No se pudo cargar. Revisa tu conexión.");return null}return r.data}
+async function render(){
+ role=readRole();var m=$("main"),nav=$("nav");$("routeSeg").style.display="none";nav.style.display="none";
+ if(!role){m.innerHTML=landing();return}
+ if(role==="d"&&(!driver||editing)){m.innerHTML=reg();$("gSave").onclick=regSave;if($("gCancel"))$("gCancel").onclick=function(){editing=false;render()};return}
+ nav.style.display="";shell();
+ if(role==="p"&&tab===1){m.innerHTML=form();var d=new Date(),z=function(n){return(n<10?"0":"")+n};$("fRoute").value=route;$("fDate").value=d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate());addrLabel();$("fRoute").onchange=addrLabel;$("send").onclick=send;return}
+ var data=await load();if(data===null)return;list=data;
+ var rows=role==="p"?data:data;
+ var prof=(role==="d"&&tab===2)?'<section class="card"><b>'+esc(driver.name)+'</b><p style="margin:6px 0 0;color:var(--mute)">'+esc(vehicle(driver))+'</p><div class="actions"><button class="btn sec" data-edit="1">Editar mis datos</button></div></section>':"";
+ var empty=role==="p"?"Aún no has pedido ningún viaje. Toca Pedir viaje para publicar el primero.":tab===1?"No hay solicitudes abiertas en esta ruta ahora.":"Todavía no has aceptado ningún pasajero.";
+ m.innerHTML=prof+(rows.length?rows.map(role==="p"?passCard:driverCard).join(""):'<p class="empty">'+empty+'</p>')}
+async function regSave(){var n=$("gName").value.trim(),ph=phone($("gPhone").value),car=$("gCar").value.trim(),pl=plate($("gPlate").value),co=$("gColor").value.trim();
+ if(!n||!car||!co||!$("gPlate").value.trim()||!$("gPhone").value.trim()){$("gErr").textContent="Completa todos los datos para registrarte.";return}
+ if(!ph){$("gErr").textContent="Escribe un WhatsApp válido de 10 dígitos que empiece por 3.";return}
+ if(!pl){$("gErr").textContent="La placa debe tener 3 letras y 3 números, por ejemplo ABC123.";return}
+ $("gSave").disabled=true;var row={id:uid,name:n,phone:ph,car:car,plate:pl,color:co};
+ var r=await sb.from("drivers").upsert(row);$("gSave").disabled=false;
+ if(r.error){$("gErr").textContent="No se pudo guardar. Intenta de nuevo.";return}
+ driver=row;editing=false;toast("Datos guardados");render()}
+async function send(){
+ var v=$("fRoute").value,addr=$("fAddr").value.trim(),dest=$("fDest").value.trim(),date=$("fDate").value,time=$("fTime").value,seats=parseInt($("fSeats").value,10),name=$("fName").value.trim(),ph=phone($("fPhone").value);
+ if(!addr||!dest||!date||!time||!name){$("err").textContent="Completa todos los campos para publicar.";return}
+ if(!ph){$("err").textContent="Escribe un WhatsApp válido de 10 dígitos que empiece por 3.";return}
+ var when=new Date(date+"T"+time);if(isNaN(when)){$("err").textContent="Revisa la fecha y la hora.";return}
+ var c=v==="bq-ba"?"Barranquilla":"Baranoa",c2=v==="bq-ba"?"Baranoa":"Barranquilla";
+ $("send").disabled=true;
+ var r=await sb.from("requests").insert({route:v,addr:addr+(addr.toLowerCase().indexOf(c.toLowerCase())<0?", "+c:""),dest:dest+(dest.toLowerCase().indexOf(c2.toLowerCase())<0?", "+c2:""),when_at:when.toISOString(),seats:seats,price:PRICES[seats],name:name}).select("id").single();
+ if(r.error){$("send").disabled=false;$("err").textContent="No se pudo publicar. Intenta de nuevo.";return}
+ var r2=await sb.from("contacts").insert({request_id:r.data.id,phone:ph});
+ if(r2.error){await sb.from("requests").delete().eq("id",r.data.id);$("send").disabled=false;$("err").textContent="No se pudo guardar tu WhatsApp. Intenta de nuevo.";return}
+ route=v;tab=2;toast("Solicitud publicada");render()}
+async function accept(id){if(busy)return;busy=true;var r=await sb.rpc("accept_request",{rid:id});busy=false;
+ if(r.error){toast("No se pudo aceptar. Intenta de nuevo.");return}
+ if(!r.data){toast("Otro conductor ya aceptó esta solicitud.");render();return}
+ tab=2;await render();toast("Pasajero aceptado");msgPass(id)}
+function find(id){return list.filter(function(x){return x.id===id})[0]}
+function upd(){$("mGo").href=wa(mPhone,$("mText").value)}
+function openMsg(to,ph,txt){mPhone=ph;$("mTo").textContent="Para "+to;$("mText").value=txt;upd();$("mBg").classList.add("open")}
+function msgPass(id){var t=find(id),c=t&&one(t.contacts);if(!c||!c.phone)return;openMsg(t.name,c.phone,"Hola "+t.name+", soy "+driver.name+". Acepté tu viaje "+trip(t)+". Voy en un "+vehicle(driver)+". ¿Confirmamos la recogida?")}
+function msgDrv(id){var t=find(id),d=t&&one(t.drivers);if(!d||!d.phone)return;openMsg(d.name,d.phone,"Hola "+d.name+", soy "+t.name+", el pasajero de tu viaje "+trip(t)+". Te espero en la dirección de recogida.")}
+function closeMsg(){$("mBg").classList.remove("open")}
+$("main").addEventListener("click",async function(e){var b=e.target.closest("button");if(!b)return;
+ if(b.dataset.acc)accept(b.dataset.acc);
+ else if(b.dataset.edit){editing=true;render()}
+ else if(b.dataset.del){var r=await sb.from("requests").delete().eq("id",b.dataset.del);toast(r.error?"No se pudo cancelar":"Solicitud cancelada");render()}
+ else if(b.dataset.mp)msgPass(b.dataset.mp);else if(b.dataset.md)msgDrv(b.dataset.md)});
+$("mText").oninput=upd;$("mClose").onclick=closeMsg;$("mBg").addEventListener("click",function(e){if(e.target===$("mBg"))closeMsg()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMsg()});
+$("r1").onclick=function(){route="bq-ba";render()};$("r2").onclick=function(){route="ba-bq";render()};
+$("n1").onclick=function(){tab=1;render()};$("n2").onclick=function(){tab=2;render()};
+setInterval(function(){var onList=role&&!$("mBg").classList.contains("open")&&!(role==="p"&&tab===1)&&!(role==="d"&&(!driver||editing));if(onList&&!document.hidden)render()},12000);
+(async function(){
+ try{
+  var s=await sb.auth.getSession();if(!s.data.session){var a=await sb.auth.signInAnonymously();if(a.error)throw a.error;s=await sb.auth.getSession()}
+  uid=s.data.session.user.id;
+  if(readRole()==="d"){var r=await sb.from("drivers").select("*").eq("id",uid).maybeSingle();driver=r.data}
+  render()
+ }catch(err){$("main").innerHTML='<p class="empty">No se pudo conectar. Revisa que pegaste bien los datos de Supabase y que activaste los inicios de sesión anónimos.</p>'}
+})();
+})();
+</script>
+</body>
+</html>
