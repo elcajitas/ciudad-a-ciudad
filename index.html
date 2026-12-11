@@ -147,7 +147,7 @@ async function regSave(){var n=$("gName").value.trim(),ph=phone($("gPhone").valu
  if(!pl){$("gErr").textContent="La placa debe tener 3 letras y 3 números, por ejemplo ABC123.";return}
  $("gSave").disabled=true;var row={id:uid,name:n,phone:ph,car:car,plate:pl,color:co};
  var r=await sb.from("drivers").upsert(row);$("gSave").disabled=false;
- if(r.error){$("gErr").textContent="No se pudo guardar. Intenta de nuevo.";return}
+ if(r.error){$("gErr").textContent="No se pudo guardar: "+(r.error.message||"error desconocido");return}
  driver=row;editing=false;toast("Datos guardados");render()}
 async function send(){
  var v=$("fRoute").value,addr=$("fAddr").value.trim(),dest=$("fDest").value.trim(),date=$("fDate").value,time=$("fTime").value,seats=parseInt($("fSeats").value,10),name=$("fName").value.trim(),ph=phone($("fPhone").value);
@@ -157,9 +157,9 @@ async function send(){
  var c=v==="bq-ba"?"Barranquilla":"Baranoa",c2=v==="bq-ba"?"Baranoa":"Barranquilla";
  $("send").disabled=true;
  var r=await sb.from("requests").insert({route:v,addr:addr+(addr.toLowerCase().indexOf(c.toLowerCase())<0?", "+c:""),dest:dest+(dest.toLowerCase().indexOf(c2.toLowerCase())<0?", "+c2:""),when_at:when.toISOString(),seats:seats,price:PRICES[seats],name:name}).select("id").single();
- if(r.error){$("send").disabled=false;$("err").textContent="No se pudo publicar. Intenta de nuevo.";return}
+ if(r.error){$("send").disabled=false;$("err").textContent="No se pudo publicar: "+(r.error.message||"error desconocido");return}
  var r2=await sb.from("contacts").insert({request_id:r.data.id,phone:ph});
- if(r2.error){await sb.from("requests").delete().eq("id",r.data.id);$("send").disabled=false;$("err").textContent="No se pudo guardar tu WhatsApp. Intenta de nuevo.";return}
+ if(r2.error){await sb.from("requests").delete().eq("id",r.data.id);$("send").disabled=false;$("err").textContent="No se pudo guardar tu WhatsApp: "+(r2.error.message||"error desconocido");return}
  route=v;tab=2;toast("Solicitud publicada");render()}
 async function accept(id){if(busy)return;busy=true;var r=await sb.rpc("accept_request",{rid:id});busy=false;
  if(r.error){toast("No se pudo aceptar. Intenta de nuevo.");return}
