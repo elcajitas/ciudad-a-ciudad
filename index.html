@@ -157,9 +157,9 @@ async function send(){
  var c=v==="bq-ba"?"Barranquilla":"Baranoa",c2=v==="bq-ba"?"Baranoa":"Barranquilla";
  $("send").disabled=true;
  var r=await sb.from("requests").insert({route:v,addr:addr+(addr.toLowerCase().indexOf(c.toLowerCase())<0?", "+c:""),dest:dest+(dest.toLowerCase().indexOf(c2.toLowerCase())<0?", "+c2:""),when_at:when.toISOString(),seats:seats,price:PRICES[seats],name:name}).select("id").single();
- if(r.error){$("send").disabled=false;$("err").textContent="No se pudo publicar: "+(r.error.message||"error desconocido");return}
+ if(r.error){$("send").disabled=false;$("err").textContent="No se pudo publicar: "+(r.error.message||"error desconocido")+" [rol: "+(window.__rol||"sin sesion")+"]";return}
  var r2=await sb.from("contacts").insert({request_id:r.data.id,phone:ph});
- if(r2.error){await sb.from("requests").delete().eq("id",r.data.id);$("send").disabled=false;$("err").textContent="No se pudo guardar tu WhatsApp: "+(r2.error.message||"error desconocido");return}
+ if(r2.error){await sb.from("requests").delete().eq("id",r.data.id);$("send").disabled=false;$("err").textContent="No se pudo guardar tu WhatsApp: "+(r2.error.message||"error desconocido")+" [rol: "+(window.__rol||"sin sesion")+"]";return}
  route=v;tab=2;toast("Solicitud publicada");render()}
 async function accept(id){if(busy)return;busy=true;var r=await sb.rpc("accept_request",{rid:id});busy=false;
  if(r.error){toast("No se pudo aceptar. Intenta de nuevo.");return}
@@ -184,7 +184,7 @@ setInterval(function(){var onList=role&&!$("mBg").classList.contains("open")&&!(
 (async function(){
  try{
   var s=await sb.auth.getSession();if(!s.data.session){var a=await sb.auth.signInAnonymously();if(a.error)throw a.error;s=await sb.auth.getSession()}
-  uid=s.data.session.user.id;try{var jp=JSON.parse(atob(s.data.session.access_token.split(".")[1]));console.log("rol:",jp.role,"anonimo:",jp.is_anonymous)}catch(e){}
+  uid=s.data.session.user.id;try{var jp=JSON.parse(atob(s.data.session.access_token.split(".")[1]));window.__rol=jp.role+(jp.is_anonymous?" anonimo":"")}catch(e){}
   if(readRole()==="d"){var r=await sb.from("drivers").select("*").eq("id",uid).maybeSingle();driver=r.data}
   render()
  }catch(err){$("main").innerHTML='<p class="empty">No se pudo conectar. Revisa que pegaste bien los datos de Supabase y que activaste los inicios de sesión anónimos.</p><p class="empty" style="font-size:13px">Detalle técnico: '+esc(err&&err.message?err.message:String(err))+'</p>'}
