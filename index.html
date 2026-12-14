@@ -76,6 +76,7 @@ var PRICES={1:23000,2:45000,3:68000,4:90000};
 var DW=["dom","lun","mar","mié","jue","vie","sáb"],MO=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
 var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}}),uid=null,driver=null,role=null,route="bq-ba",tab=1,editing=false,list=[],mPhone="",busy=false;
 function $(i){return document.getElementById(i)}
+function pin(t){try{sb.rest.headers["Authorization"]="Bearer "+t}catch(e){}}
 function fmt(t){var d=new Date(t),p=function(n){return(n<10?"0":"")+n};return DW[d.getDay()]+", "+d.getDate()+" "+MO[d.getMonth()]+". "+p(d.getHours())+":"+p(d.getMinutes())}
 function ago(t){var h=Math.floor((Date.now()-new Date(t))/36e5);return h<1?"Publicado hace unos minutos":"Publicado hace "+h+(h===1?" hora":" horas")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -181,10 +182,11 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMsg()})
 $("r1").onclick=function(){route="bq-ba";render()};$("r2").onclick=function(){route="ba-bq";render()};
 $("n1").onclick=function(){tab=1;render()};$("n2").onclick=function(){tab=2;render()};
 setInterval(function(){var onList=role&&!$("mBg").classList.contains("open")&&!(role==="p"&&tab===1)&&!(role==="d"&&(!driver||editing));if(onList&&!document.hidden)render()},12000);
+sb.auth.onAuthStateChange(function(ev,ses){if(ses&&ses.access_token)pin(ses.access_token)});
 (async function(){
  try{
   var s=await sb.auth.getSession();if(!s.data.session){var a=await sb.auth.signInAnonymously();if(a.error)throw a.error;s=await sb.auth.getSession()}
-  uid=s.data.session.user.id;try{var jp=JSON.parse(atob(s.data.session.access_token.split(".")[1]));window.__rol=jp.role+(jp.is_anonymous?" anonimo":"")}catch(e){}
+  uid=s.data.session.user.id;pin(s.data.session.access_token);try{var jp=JSON.parse(atob(s.data.session.access_token.split(".")[1]));window.__rol=jp.role+(jp.is_anonymous?" anonimo":"")}catch(e){}
   if(readRole()==="d"){var r=await sb.from("drivers").select("*").eq("id",uid).maybeSingle();driver=r.data}
   render()
  }catch(err){$("main").innerHTML='<p class="empty">No se pudo conectar. Revisa que pegaste bien los datos de Supabase y que activaste los inicios de sesión anónimos.</p><p class="empty" style="font-size:13px">Detalle técnico: '+esc(err&&err.message?err.message:String(err))+'</p>'}
