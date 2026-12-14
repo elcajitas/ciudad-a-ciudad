@@ -35,13 +35,11 @@ alter table drivers  enable row level security;
 alter table requests enable row level security;
 alter table contacts enable row level security;
 
--- Permisos de uso de las tablas (esto era lo que faltaba)
 grant usage on schema public to authenticated;
 grant select, insert, update on public.drivers to authenticated;
 grant select, insert, delete on public.requests to authenticated;
 grant select, insert on public.contacts to authenticated;
 
--- Conductores: cada uno ve y edita sus datos; el pasajero ve los del conductor que aceptó su viaje
 drop policy if exists "driver ve lo suyo" on drivers;
 create policy "driver ve lo suyo" on drivers for select using (
   id = auth.uid() or exists (select 1 from requests r where r.driver_id = drivers.id and r.passenger_id = auth.uid()));
@@ -50,7 +48,6 @@ create policy "driver crea lo suyo" on drivers for insert with check (id = auth.
 drop policy if exists "driver edita lo suyo" on drivers;
 create policy "driver edita lo suyo" on drivers for update using (id = auth.uid()) with check (id = auth.uid());
 
--- Solicitudes: todos ven las abiertas; cada quien ve las suyas
 drop policy if exists "ver solicitudes" on requests;
 create policy "ver solicitudes" on requests for select using (
   status = 'open' or passenger_id = auth.uid() or driver_id = auth.uid());
@@ -60,7 +57,6 @@ create policy "crear solicitud" on requests for insert with check (
 drop policy if exists "cancelar solicitud" on requests;
 create policy "cancelar solicitud" on requests for delete using (passenger_id = auth.uid());
 
--- WhatsApp del pasajero: solo lo ve el pasajero y el conductor que aceptó
 drop policy if exists "ver contacto" on contacts;
 create policy "ver contacto" on contacts for select using (
   exists (select 1 from requests r where r.id = contacts.request_id and (r.passenger_id = auth.uid() or r.driver_id = auth.uid())));
@@ -68,7 +64,6 @@ drop policy if exists "crear contacto" on contacts;
 create policy "crear contacto" on contacts for insert with check (
   exists (select 1 from requests r where r.id = contacts.request_id and r.passenger_id = auth.uid()));
 
--- Aceptar un pasajero (solo conductores registrados, y solo si sigue abierta)
 create or replace function accept_request(rid uuid) returns boolean
 language plpgsql security definer set search_path = public as $$
 declare n int;
