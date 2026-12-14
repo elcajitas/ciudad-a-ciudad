@@ -1,6 +1,6 @@
--- Pega todo esto en Supabase > SQL Editor > New query > Run
+-- Supabase > SQL Editor > New query > pegar todo > Run
 
-create table drivers (
+create table if not exists drivers (
   id uuid primary key default auth.uid(),
   name text not null,
   phone text not null,
@@ -10,7 +10,7 @@ create table drivers (
   created_at timestamptz default now()
 );
 
-create table requests (
+create table if not exists requests (
   id uuid primary key default gen_random_uuid(),
   passenger_id uuid not null default auth.uid(),
   route text not null check (route in ('bq-ba','ba-bq')),
@@ -26,7 +26,7 @@ create table requests (
   check ((seats=1 and price=23000) or (seats=2 and price=45000) or (seats=3 and price=68000) or (seats=4 and price=90000))
 );
 
-create table contacts (
+create table if not exists contacts (
   request_id uuid primary key references requests(id) on delete cascade,
   phone text not null
 );
@@ -35,21 +35,36 @@ alter table drivers  enable row level security;
 alter table requests enable row level security;
 alter table contacts enable row level security;
 
+-- Permisos de uso de las tablas (esto era lo que faltaba)
+grant usage on schema public to authenticated;
+grant select, insert, update on public.drivers to authenticated;
+grant select, insert, delete on public.requests to authenticated;
+grant select, insert on public.contacts to authenticated;
+
 -- Conductores: cada uno ve y edita sus datos; el pasajero ve los del conductor que aceptó su viaje
+drop policy if exists "driver ve lo suyo" on drivers;
 create policy "driver ve lo suyo" on drivers for select using (
   id = auth.uid() or exists (select 1 from requests r where r.driver_id = drivers.id and r.passenger_id = auth.uid()));
+drop policy if exists "driver crea lo suyo" on drivers;
 create policy "driver crea lo suyo" on drivers for insert with check (id = auth.uid());
-create policy "driver edita lo suyo" on drivers for update using (id = auth.uid());
+drop policy if exists "driver edita lo suyo" on drivers;
+create policy "driver edita lo suyo" on drivers for update using (id = auth.uid()) with check (id = auth.uid());
 
 -- Solicitudes: todos ven las abiertas; cada quien ve las suyas
+drop policy if exists "ver solicitudes" on requests;
 create policy "ver solicitudes" on requests for select using (
   status = 'open' or passenger_id = auth.uid() or driver_id = auth.uid());
-create policy "crear solicitud" on requests for insert with check (passenger_id = auth.uid() and status = 'open' and driver_id is null);
+drop policy if exists "crear solicitud" on requests;
+create policy "crear solicitud" on requests for insert with check (
+  passenger_id = auth.uid() and status = 'open' and driver_id is null);
+drop policy if exists "cancelar solicitud" on requests;
 create policy "cancelar solicitud" on requests for delete using (passenger_id = auth.uid());
 
 -- WhatsApp del pasajero: solo lo ve el pasajero y el conductor que aceptó
+drop policy if exists "ver contacto" on contacts;
 create policy "ver contacto" on contacts for select using (
   exists (select 1 from requests r where r.id = contacts.request_id and (r.passenger_id = auth.uid() or r.driver_id = auth.uid())));
+drop policy if exists "crear contacto" on contacts;
 create policy "crear contacto" on contacts for insert with check (
   exists (select 1 from requests r where r.id = contacts.request_id and r.passenger_id = auth.uid()));
 
