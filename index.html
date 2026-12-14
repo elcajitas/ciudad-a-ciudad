@@ -69,12 +69,12 @@ input,select,textarea{width:100%;resize:vertical;font:inherit;font-size:17px;pad
 <script>
 // ====== PEGA AQUÍ TUS DOS DATOS DE SUPABASE (Project Settings > API) ======
 var SUPABASE_URL="https://fruxtrvjbodqvzhcujsb.supabase.co";
-var SUPABASE_KEY="sb_publishable_9oWsJBcZgGgcnfacLb9Vaw_8HVAKv0v";
+var SUPABASE_KEY="PEGA_AQUI_TU_ANON_PUBLIC_KEY";
 // ==========================================================================
 (function(){
 var PRICES={1:23000,2:45000,3:68000,4:90000};
 var DW=["dom","lun","mar","mié","jue","vie","sáb"],MO=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
-var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY),uid=null,driver=null,role=null,route="bq-ba",tab=1,editing=false,list=[],mPhone="",busy=false;
+var sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}}),uid=null,driver=null,role=null,route="bq-ba",tab=1,editing=false,list=[],mPhone="",busy=false;
 function $(i){return document.getElementById(i)}
 function fmt(t){var d=new Date(t),p=function(n){return(n<10?"0":"")+n};return DW[d.getDay()]+", "+d.getDate()+" "+MO[d.getMonth()]+". "+p(d.getHours())+":"+p(d.getMinutes())}
 function ago(t){var h=Math.floor((Date.now()-new Date(t))/36e5);return h<1?"Publicado hace unos minutos":"Publicado hace "+h+(h===1?" hora":" horas")}
@@ -184,7 +184,7 @@ setInterval(function(){var onList=role&&!$("mBg").classList.contains("open")&&!(
 (async function(){
  try{
   var s=await sb.auth.getSession();if(!s.data.session){var a=await sb.auth.signInAnonymously();if(a.error)throw a.error;s=await sb.auth.getSession()}
-  uid=s.data.session.user.id;
+  uid=s.data.session.user.id;try{var jp=JSON.parse(atob(s.data.session.access_token.split(".")[1]));console.log("rol:",jp.role,"anonimo:",jp.is_anonymous)}catch(e){}
   if(readRole()==="d"){var r=await sb.from("drivers").select("*").eq("id",uid).maybeSingle();driver=r.data}
   render()
  }catch(err){$("main").innerHTML='<p class="empty">No se pudo conectar. Revisa que pegaste bien los datos de Supabase y que activaste los inicios de sesión anónimos.</p>'}
