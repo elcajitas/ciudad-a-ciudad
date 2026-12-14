@@ -187,7 +187,7 @@ setInterval(function(){var onList=role&&!$("mBg").classList.contains("open")&&!(
   uid=s.data.session.user.id;try{var jp=JSON.parse(atob(s.data.session.access_token.split(".")[1]));console.log("rol:",jp.role,"anonimo:",jp.is_anonymous)}catch(e){}
   if(readRole()==="d"){var r=await sb.from("drivers").select("*").eq("id",uid).maybeSingle();driver=r.data}
   render()
- }catch(err){$("main").innerHTML='<p class="empty">No se pudo conectar. Revisa que pegaste bien los datos de Supabase y que activaste los inicios de sesión anónimos.</p>'}
+ }catch(err){$("main").innerHTML='<p class="empty">No se pudo conectar. Revisa que pegaste bien los datos de Supabase y que activaste los inicios de sesión anónimos.</p><p class="empty" style="font-size:13px">Detalle técnico: '+esc(err&&err.message?err.message:String(err))+'</p>'}
 })();
 })();
 </script>
